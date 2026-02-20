@@ -1,0 +1,39 @@
+---
+
+# Étape R1 : Mise à jour du système
+
+
+- name: "[RedHat] Mettre à jour tous les paquets du système (dnf update)"
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+
+# Étape R2 : Installation des pré-requis
+
+
+- name: "[RedHat] Installer les pré-requis (curl, git)"
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - git
+    state: present
+
+# Étape R3 : Configuration du dépôt NodeSource
+
+- name: "[RedHat] Télécharger le script de configuration NodeSource v{{ nodejs_version }}"
+  ansible.builtin.get_url:
+    url: "https://rpm.nodesource.com/setup_{{ nodejs_version }}.x"
+    dest: "/tmp/nodesource_redhat.sh"
+    mode: '0755'
+
+- name: "[RedHat] Exécuter le script NodeSource pour ajouter le dépôt"
+  ansible.builtin.shell: /tmp/nodesource_redhat.sh
+  args:
+    creates: /etc/yum.repos.d/nodesource-nodejs.repo  # Ne s'exécute pas si le dépôt existe déjà
+
+# Étape R4 : Installation de Node.js
+
+- name: "[RedHat] Installer Node.js {{ nodejs_version }}.x"
+  ansible.builtin.dnf:
+    name: nodejs
+    state: present

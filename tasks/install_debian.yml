@@ -1,0 +1,46 @@
+---
+# -------------------------------------------------------------
+# Étape D1 : Mise à jour du cache APT
+
+
+- name: "[Debian] Mettre à jour le cache des paquets APT"
+  ansible.builtin.apt:
+    update_cache: true
+
+# -------------------------------------------------------------
+# Étape D2 : Installation des pré-requis
+# -------------------------------------------------------------
+# curl : nécessaire pour télécharger le script NodeSource
+# git   : nécessaire pour cloner le dépôt GitLab
+
+- name: "[Debian] Installer les pré-requis (curl, git)"
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+    state: present    # Installe uniquement si pas encore présent (idempotent)
+
+# -------------------------------------------------------------
+# Étape D3 : Configuration du dépôt NodeSource
+# -------------------------------------------------------------
+
+- name: "[Debian] Télécharger le script de configuration NodeSource v{{ nodejs_version }}"
+  ansible.builtin.get_url:
+    url: "https://deb.nodesource.com/setup_{{ nodejs_version }}.x"
+    dest: "/tmp/nodesource_debian.sh"
+    mode: '0755'    # Rend le script exécutable
+
+- name: "[Debian] Exécuter le script NodeSource pour ajouter le dépôt"
+  ansible.builtin.shell: /tmp/nodesource_debian.sh
+  args:
+    creates: /etc/apt/sources.list.d/nodesource.list  # Ne s'exécute pas si le dépôt existe déjà
+
+# -------------------------------------------------------------
+# Étape D4 : Installation de Node.js
+# -------------------------------------------------------------
+
+- name: "[Debian] Installer Node.js {{ nodejs_version }}.x"
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: true    # Recharge le cache pour voir le nouveau dépôt NodeSource

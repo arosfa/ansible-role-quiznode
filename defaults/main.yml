@@ -1,0 +1,16 @@
+---
+
+# URL du dépôt GitLab contenant le code source de l'application
+quiz_repo_url: "https://gitlab.com/ftutorials-labs/quiz-ansible.git"
+
+# Répertoire d'installation de l'application sur le serveur cible
+quiz_app_dir: "/opt/quiz-ansible"
+
+# Version de Node.js à installer depuis NodeSource
+nodejs_version: "23"
+
+# Port TCP sur lequel l'application sera accessible
+quiz_port: 3000
+
+# Utilisateur système qui lancera le processus serve
+quiz_user: "root"

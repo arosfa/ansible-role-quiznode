@@ -1,0 +1,10 @@
+---
+
+- name: Recharger et redémarrer quiz-ansible
+ 
+ 
+  ansible.builtin.systemd:
+    name: quiz-ansible
+    state: restarted      
+    daemon_reload: true    
+                           

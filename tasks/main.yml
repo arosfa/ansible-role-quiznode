@@ -1,0 +1,77 @@
+---
+
+# Il détection automatiquement de OS cible (via ansible_facts)
+# La délégation de l'installation des paquets au bon fichier de tâches.
+
+# ÉTAPE 1 : Détection et installation selon l'OS
+
+- name: "OS détecté : {{ ansible_facts['os_family'] }} — Chargement des tâches Debian/Ubuntu"
+  include_tasks: install_debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: "OS détecté : {{ ansible_facts['os_family'] }} — Chargement des tâches RedHat/Rocky"
+  include_tasks: install_redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+# ÉTAPE 2 : Clonage du dépôt GitLab
+
+
+- name: Cloner le dépôt GitLab de quiz-ansible
+  ansible.builtin.git:
+    repo: "{{ quiz_repo_url }}"      # URL définie dans defaults/main.yml
+    dest: "{{ quiz_app_dir }}"       # Répertoire de destination
+    force: true                      # Écrase les changements locaux
+
+# ÉTAPE 3 : Installation des dépendances Node.js (npm install)
+
+
+- name: Installer les dépendances npm (npm install)
+  ansible.builtin.command:
+    cmd: npm install
+    chdir: "{{ quiz_app_dir }}"      # Se place dans le bon dossier avant d'exécuter
+  changed_when: true                 # On considère cette tâche comme toujours "changed"
+
+# ÉTAPE 4 : Compilation de l'application (npm run build)
+
+
+- name: Compiler l'application (npm run build)
+  ansible.builtin.command:
+    cmd: npm run build
+    chdir: "{{ quiz_app_dir }}"
+  changed_when: true
+
+# ÉTAPE 5 : Installation de 'serve' (serveur de fichiers statiques)
+
+
+- name: Installer le package 'serve' globalement (npm install -g serve)
+  ansible.builtin.command:
+    cmd: npm install -g serve
+  changed_when: true
+
+# 
+# ÉTAPE 6 : Déploiement du service systemd
+
+
+- name: Déployer le fichier de service systemd
+  ansible.builtin.template:
+    src: serve.service.j2                        # Fichier source dans templates/
+    dest: /etc/systemd/system/quiz-ansible.service  # Destination sur le serveur cible
+    mode: '0644'                                 # Permissions : lecture pour tous, écriture owner
+  notify: Recharger et redémarrer quiz-ansible   # Déclenche le handler si changement
+
+# ÉTAPE 7 : Activation et démarrage du service
+
+- name: Activer et démarrer le service quiz-ansible
+  ansible.builtin.service:
+    name: quiz-ansible
+    state: started
+    enabled: true
+
+# ÉTAPE 8 : Confirmation du déploiement
+
+- name: Confirmation du déploiement
+  ansible.builtin.debug:
+    msg: >
+      L'application quiz-ansible est déployée sur {{ inventory_hostname }}
+      ({{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}).
+      Accessible sur le port {{ quiz_port }}.

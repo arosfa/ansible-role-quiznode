@@ -1,0 +1,66 @@
+---
+# =============================================================
+# meta/main.yml — Métadonnées du rôle pour Ansible Galaxy
+# =============================================================
+# Ce fichier décrit le rôle pour la plateforme Ansible Galaxy.
+# Galaxy est le "store" officiel de rôles Ansible, similaire à
+# npm pour Node.js ou pip pour Python.
+#
+# Ces informations apparaissent sur la page publique du rôle
+# sur https://galaxy.ansible.com après la publication.
+# =============================================================
+
+galaxy_info:
+
+  # Nom du rôle tel qu'il apparaîtra sur Galaxy
+  # Convention : minuscules, tirets autorisés
+  role_name: quiznode
+
+  # Votre nom d'utilisateur Ansible Galaxy
+  # À REMPLACER par votre vrai username Galaxy
+  author: votre_username_galaxy
+
+  # Description courte du rôle (visible dans les résultats de recherche Galaxy)
+  description: >
+    Déploie l'application quiz-ansible (Node.js) depuis GitLab
+    sur tout système Linux Debian/Ubuntu ou RedHat/Rocky Linux.
+    Installe Node.js via NodeSource, build l'app et la lance via serve + systemd.
+
+  # Licence open source du rôle
+  license: MIT
+
+  # Version minimale d'Ansible requise pour utiliser ce rôle
+  min_ansible_version: "2.9"
+
+  # Systèmes d'exploitation supportés (affiché sur la page Galaxy)
+  # Permet aux utilisateurs de vérifier la compatibilité avant d'utiliser le rôle
+  platforms:
+
+    - name: Ubuntu
+      versions:
+        - focal      # Ubuntu 20.04 LTS
+        - jammy      # Ubuntu 22.04 LTS
+        - noble      # Ubuntu 24.04 LTS
+
+    - name: Debian
+      versions:
+        - bullseye   # Debian 11
+        - bookworm   # Debian 12
+
+    - name: EL        # Enterprise Linux = Rocky, CentOS, RHEL, AlmaLinux
+      versions:
+        - "8"
+        - "9"
+
+  # Mots-clés pour la recherche sur Galaxy
+  galaxy_tags:
+    - nodejs
+    - node
+    - quiz
+    - web
+    - debian
+    - ubuntu
+    - redhat
+    - rocky
+    - serve
+    - deploy
