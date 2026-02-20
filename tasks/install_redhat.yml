@@ -11,12 +11,12 @@
 # Étape R2 : Installation des pré-requis
 
 
-- name: "[RedHat] Installer les pré-requis (curl, git)"
+- name: "[RedHat] Installer les pré-requis (git)"
   ansible.builtin.dnf:
     name:
-      - curl
       - git
     state: present
+    allowerasing: true
 
 # Étape R3 : Configuration du dépôt NodeSource
 

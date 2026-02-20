@@ -59,13 +59,22 @@
     mode: '0644'                                 # Permissions : lecture pour tous, écriture owner
   notify: Recharger et redémarrer quiz-ansible   # Déclenche le handler si changement
 
-# ÉTAPE 7 : Activation et démarrage du service
+# ÉTAPE 7 : Démarrage de l'application en arrière-plan (nohup)
+# Les containers Docker n'ont pas systemd actif comme PID 1.
+# On utilise nohup pour lancer serve en arrière-plan de façon persistante.
 
-- name: Activer et démarrer le service quiz-ansible
-  ansible.builtin.service:
-    name: quiz-ansible
-    state: started
-    enabled: true
+- name: Arrêter l'ancienne instance serve si elle tourne
+  ansible.builtin.shell: pkill -f "serve -s" 2>/dev/null || true
+  ignore_errors: true
+  changed_when: false
+
+- name: Démarrer quiz-ansible en arrière-plan (async)
+  ansible.builtin.shell: /usr/local/bin/serve -s dist -l {{ quiz_port }} >> /var/log/quiz-ansible.log 2>&1
+  args:
+    chdir: "{{ quiz_app_dir }}"
+  async: 2592000   # Lance en arrière-plan sans attendre (30 jours max)
+  poll: 0          # poll: 0 = Ansible ne vérifie pas la fin du processus
+  changed_when: true
 
 # ÉTAPE 8 : Confirmation du déploiement
 

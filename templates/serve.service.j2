@@ -1,52 +1,14 @@
-# =============================================================
-# templates/serve.service.j2 — Template Jinja2 du service systemd
-# =============================================================
-# Ce fichier est un TEMPLATE Jinja2 (.j2).
-# Ansible remplace les variables {{ ... }} par leurs valeurs réelles
-# avant de copier ce fichier sur le serveur cible.
-#
-# Résultat final sur le serveur : /etc/systemd/system/quiz-ansible.service
-#
-# Un fichier .service définit comment systemd gère un processus :
-# quand le démarrer, comment le relancer, sous quel utilisateur, etc.
-# =============================================================
-
 [Unit]
-# Description humaine du service (visible dans "systemctl status")
-Description=Quiz Ansible — Application Node.js (serve)
-
-# Ce service ne démarre qu'après que le réseau soit disponible
-# Utile si l'app doit être joignable depuis l'extérieur dès le boot
+Description=Quiz Ansible - Application Node.js (serve)
 After=network.target
 
 [Service]
-# Type "simple" = systemd considère le processus lancé par ExecStart
-# comme le processus principal du service
 Type=simple
-
-# Utilisateur sous lequel tourne le processus
-# {{ quiz_user }} sera remplacé par la valeur de la variable (ex: root)
 User={{ quiz_user }}
-
-# Répertoire de travail du processus
-# Equivalent de 'cd {{ quiz_app_dir }}' avant de lancer la commande
 WorkingDirectory={{ quiz_app_dir }}
-
-# Commande de démarrage du service
-# 'serve -s dist' → expose le dossier dist/ en mode Single Page App (SPA)
-# '-l {{ quiz_port }}' → écoute sur le port défini dans defaults/main.yml
 ExecStart=/usr/local/bin/serve -s dist -l {{ quiz_port }}
-
-# Politique de redémarrage automatique :
-# "on-failure" = relance le service s'il plante (code de sortie != 0)
-# Ne relance PAS si on l'arrête manuellement (systemctl stop)
 Restart=on-failure
-
-# Délai d'attente avant de retenter le démarrage après un échec
 RestartSec=5
 
 [Install]
-# Indique à quel "niveau de démarrage" système ce service doit être activé
-# "multi-user.target" = mode normal multi-utilisateurs (sans interface graphique)
-# C'est le niveau standard pour les serveurs Linux
 WantedBy=multi-user.target
