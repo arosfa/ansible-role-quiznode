@@ -69,9 +69,10 @@
   changed_when: false
 
 - name: Démarrer quiz-ansible en arrière-plan (async)
-  ansible.builtin.shell: /usr/local/bin/serve -s dist -l {{ quiz_port }} >> /var/log/quiz-ansible.log 2>&1
+  ansible.builtin.shell: $(which serve) -s dist -l {{ quiz_port }} >> /var/log/quiz-ansible.log 2>&1
   args:
     chdir: "{{ quiz_app_dir }}"
+    executable: /bin/bash
   async: 2592000   # Lance en arrière-plan sans attendre (30 jours max)
   poll: 0          # poll: 0 = Ansible ne vérifie pas la fin du processus
   changed_when: true
